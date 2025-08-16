@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estadísticas del Sistema - Panel de Administración</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .stats-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .card-icon {
+            font-size: 2.5rem;
+            opacity: 0.8;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 0 auto;
+        }
+        
+        .alert {
+            margin-top: 15px;
+        }
+        
+        .bg-gradient-primary {
+            background: linear-gradient(45deg, #4e73df 0%, #224abe 100%);
+        }
+        
+        .bg-gradient-success {
+            background: linear-gradient(45deg, #1cc88a 0%, #13855c 100%);
+        }
+        
+        .bg-gradient-info {
+            background: linear-gradient(45deg, #36b9cc 0%, #258391 100%);
+        }
+        
+        .bg-gradient-warning {
+            background: linear-gradient(45deg, #f6c23e 0%, #dda20a 100%);
+        }
+        
+        .text-white-80 {
+            color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <!-- Encabezado y Navegación -->
+        <header class="pb-3 mb-4 border-bottom">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h2"><i class="fas fa-chart-line me-2"></i>Estadísticas del Sistema</h1>
+                <div>
+                    <a th:href="@{/dashboard}" class="btn btn-outline-secondary me-2">
+                        <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                    </a>
+                    <a th:href="@{/admin/users}" class="btn btn-outline-primary">
+                        <i class="fas fa-users me-1"></i>Gestión de Usuarios
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Resumen en Tarjetas -->
+        <div class="row mb-4">
+            <!-- Tarjeta de Usuarios Totales -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card h-100 bg-gradient-primary text-white shadow">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-white-80 text-uppercase mb-1">
+                                    Usuarios Totales
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold" th:text="${totalUsers}">0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-users card-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-gradient-primary text-white-80 text-center">
+                        <small><i class="fas fa-clock me-1"></i>Actualizado ahora</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Usuarios Activos -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card h-100 bg-gradient-success text-white shadow">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-white-80 text-uppercase mb-1">
+                                    Usuarios Activos
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold" th:text="${activeUsers}">0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-user-check card-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-gradient-success text-white-80 text-center">
+                        <small><i class="fas fa-check-circle me-1"></i>Cuentas habilitadas</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Usuarios Inactivos -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card h-100 bg-gradient-warning text-white shadow">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-white-80 text-uppercase mb-1">
+                                    Usuarios Inactivos
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold" th:text="${totalUsers - activeUsers}">0</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-user-slash card-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-gradient-warning text-white-80 text-center">
+                        <small><i class="fas fa-ban me-1"></i>Cuentas deshabilitadas</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta de Porcentaje de Actividad -->
+            <div class="col-xl-3 col-md-6 mb-4">
+                <div class="card stats-card h-100 bg-gradient-info text-white shadow">
+                    <div class="card-body">
+                        <div class="row no-gutters align-items-center">
+                            <div class="col mr-2">
+                                <div class="text-xs font-weight-bold text-white-80 text-uppercase mb-1">
+                                    Tasa de Actividad
+                                </div>
+                                <div class="h5 mb-0 font-weight-bold" th:text="${totalUsers > 0 ? #numbers.formatPercent(activeUsers / totalUsers, 0, 1) : '0%'}">0%</div>
+                            </div>
+                            <div class="col-auto">
+                                <i class="fas fa-percentage card-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-gradient-info text-white-80 text-center">
+                        <small><i class="fas fa-chart-pie me-1"></i>Usuarios activos vs. total</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="row">
+            <!-- Gráfico de Distribución de Estado de Usuarios -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-pie me-2"></i>Estado de Usuarios</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="statusChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center small">
+                            <span class="me-2">
+                                <i class="fas fa-circle text-success"></i> Activos
+                            </span>
+                            <span class="me-2">
+                                <i class="fas fa-circle text-danger"></i> Inactivos
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráfico de Actividad Temporal (Simulado) -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow mb-4">
+                    <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-line me-2"></i>Tendencia de Registros</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                        <div class="mt-4 text-center small">
+                            <span class="me-2">
+                                <i class="fas fa-circle text-primary"></i> Nuevos Registros
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información Adicional -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-info-circle me-2"></i>Información del Sistema</h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Recursos del Sistema</h5>
+                        <ul class="list-group mb-4">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Java Version
+                                <span class="badge bg-primary rounded-pill">17</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Spring Boot Version
+                                <span class="badge bg-primary rounded-pill">3.x</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Base de Datos
+                                <span class="badge bg-primary rounded-pill">H2/MySQL</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Seguridad</h5>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Método de Encriptación
+                                <span class="badge bg-success rounded-pill">BCrypt</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Protección CSRF
+                                <span class="badge bg-success rounded-pill">Activada</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                Autorización
+                                <span class="badge bg-success rounded-pill">Role-based</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pie de página -->
+        <footer class="pt-4 my-4 text-muted border-top">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <i class="fas fa-shield-alt me-1"></i> Panel de Administración &copy; 2023
+                </div>
+                <div>
+                    <a th:href="@{/logout}" class="text-decoration-none text-danger">
+                        <i class="fas fa-sign-out-alt me-1"></i>Cerrar sesión
+                    </a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts de Bootstrap -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Scripts para los gráficos -->
+    <script th:inline="javascript">
+        // Datos para el gráfico de estado
+        const activeUsers = [[${activeUsers}]];
+        const inactiveUsers = [[${totalUsers}]] - [[${activeUsers}]];
+        
+        // Configuración del gráfico de estado (donut)
+        const statusCtx = document.getElementById('statusChart').getContext('2d');
+        const statusChart = new Chart(statusCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Usuarios Activos', 'Usuarios Inactivos'],
+                datasets: [{
+                    data: [activeUsers, inactiveUsers],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',  // Verde para activos
+                        'rgba(220, 53, 69, 0.8)'   // Rojo para inactivos
+                    ],
+                    borderColor: [
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(220, 53, 69, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = Math.round((value / total) * 100);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Datos de ejemplo para el gráfico de tendencia
+        // En una aplicación real, estos datos vendrían de una API o del backend
+        const trendCtx = document.getElementById('trendChart').getContext('2d');
+        const trendChart = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+                datasets: [{
+                    label: 'Nuevos Usuarios',
+                    data: [5, 8, 12, 7, 10, 15],
+                    fill: {
+                        target: 'origin',
+                        above: 'rgba(78, 115, 223, 0.1)'
+                    },
+                    borderColor: 'rgba(78, 115, 223, 1)',
+                    borderWidth: 2,
+                    pointBackgroundColor: 'rgba(78, 115, 223, 1)',
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
